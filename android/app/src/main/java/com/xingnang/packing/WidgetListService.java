@@ -1,8 +1,10 @@
 package com.xingnang.packing;
 
+import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 import android.view.View;
 import android.widget.RemoteViews;
 import android.widget.RemoteViewsService;
@@ -84,14 +86,27 @@ public class WidgetListService extends RemoteViewsService {
                 views.setViewVisibility(R.id.widgetRowArrow, View.GONE);
             }
 
-            Intent fillIn = new Intent();
-            fillIn.putExtra(WidgetProviderBase.EXTRA_ROW_ACTION, row.action == null ? "noop" : row.action);
-            if (row.packageId != null) fillIn.putExtra(WidgetProviderBase.EXTRA_PACKAGE_ID, row.packageId);
-            if (row.itemId != null) fillIn.putExtra(WidgetProviderBase.EXTRA_ITEM_ID, row.itemId);
-            if (row.listId != null) fillIn.putExtra(WidgetProviderBase.EXTRA_LIST_ID, row.listId);
-            if (row.todoId != null) fillIn.putExtra(WidgetProviderBase.EXTRA_TODO_ID, row.todoId);
-            fillIn.putExtra(WidgetProviderBase.EXTRA_APPWIDGET_ID, appWidgetId);
-            views.setOnClickFillInIntent(R.id.widgetRowRoot, fillIn);
+            if (row.action != null) {
+                Intent rowIntent = new Intent(context, WidgetRowReceiver.class);
+                rowIntent.setAction(WidgetProviderBase.ACTION_ROW);
+                rowIntent.putExtra(WidgetProviderBase.EXTRA_APPWIDGET_ID, appWidgetId);
+                rowIntent.putExtra(WidgetProviderBase.EXTRA_ROW_ACTION, row.action);
+                if (row.packageId != null) rowIntent.putExtra(WidgetProviderBase.EXTRA_PACKAGE_ID, row.packageId);
+                if (row.itemId != null) rowIntent.putExtra(WidgetProviderBase.EXTRA_ITEM_ID, row.itemId);
+                if (row.listId != null) rowIntent.putExtra(WidgetProviderBase.EXTRA_LIST_ID, row.listId);
+                if (row.todoId != null) rowIntent.putExtra(WidgetProviderBase.EXTRA_TODO_ID, row.todoId);
+                int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+                if (Build.VERSION.SDK_INT >= 23) {
+                    flags |= PendingIntent.FLAG_IMMUTABLE;
+                }
+                PendingIntent pending = PendingIntent.getBroadcast(
+                    context,
+                    appWidgetId * 1000 + position,
+                    rowIntent,
+                    flags
+                );
+                views.setOnClickPendingIntent(R.id.widgetRowRoot, pending);
+            }
             return views;
         }
 

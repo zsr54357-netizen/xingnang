@@ -71,20 +71,17 @@ public abstract class WidgetProviderBase extends AppWidgetProvider {
         super.onReceive(context, intent);
     }
 
-    private void handleRowAction(Context context, Intent intent) {
+    static void handleRowAction(Context context, Intent intent) {
         int appWidgetId = intent.getIntExtra(EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
         if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return;
         String action = intent.getStringExtra(EXTRA_ROW_ACTION);
         if (action == null) action = "noop";
-        AppWidgetManager manager = AppWidgetManager.getInstance(context);
         switch (action) {
             case "open_pack": {
                 String packageId = intent.getStringExtra(EXTRA_PACKAGE_ID);
                 if (packageId != null && !packageId.isEmpty()) {
                     WidgetDataStore.setView(context, appWidgetId, "pkg:" + packageId);
-                    if (manager.getAppWidgetInfo(appWidgetId) != null) {
-                        updateWidget(context, manager, appWidgetId);
-                    }
+                    WidgetDataStore.updateAll(context);
                 }
                 return;
             }
@@ -92,17 +89,13 @@ public abstract class WidgetProviderBase extends AppWidgetProvider {
                 String listId = intent.getStringExtra(EXTRA_LIST_ID);
                 if (listId != null && !listId.isEmpty()) {
                     WidgetDataStore.setView(context, appWidgetId, "todo:" + listId);
-                    if (manager.getAppWidgetInfo(appWidgetId) != null) {
-                        updateWidget(context, manager, appWidgetId);
-                    }
+                    WidgetDataStore.updateAll(context);
                 }
                 return;
             }
             case "back":
                 WidgetDataStore.setView(context, appWidgetId, "root");
-                if (manager.getAppWidgetInfo(appWidgetId) != null) {
-                    updateWidget(context, manager, appWidgetId);
-                }
+                WidgetDataStore.updateAll(context);
                 return;
             case "toggle_pack": {
                 String packageId = intent.getStringExtra(EXTRA_PACKAGE_ID);
@@ -130,7 +123,7 @@ public abstract class WidgetProviderBase extends AppWidgetProvider {
         }
     }
 
-    private void queueToggle(Context context, String type, String packageId, String itemId, String listId, String todoId, boolean checked) {
+    private static void queueToggle(Context context, String type, String packageId, String itemId, String listId, String todoId, boolean checked) {
         try {
             JSONObject action = new JSONObject();
             action.put("type", type);
@@ -173,7 +166,6 @@ public abstract class WidgetProviderBase extends AppWidgetProvider {
         next.setAction(ACTION_NEXT);
         next.putExtra(EXTRA_APPWIDGET_ID, appWidgetId);
         PendingIntent nextPending = PendingIntent.getBroadcast(context, appWidgetId, next, flags);
-        views.setOnClickPendingIntent(R.id.widgetRoot, nextPending);
         views.setOnClickPendingIntent(R.id.widgetNext, nextPending);
 
         if (listPage) {
@@ -186,24 +178,8 @@ public abstract class WidgetProviderBase extends AppWidgetProvider {
             adapter.putExtra(EXTRA_VIEW, view);
             adapter.setData(Uri.parse("xingnang://widget/" + appWidgetId + "/" + page + "/" + Uri.encode(view)));
             views.setRemoteAdapter(R.id.widgetList, adapter);
-
-            Intent rowIntent = new Intent(context, getClass());
-            rowIntent.setAction(ACTION_ROW);
-            rowIntent.putExtra(EXTRA_APPWIDGET_ID, appWidgetId);
-            int rowFlags = PendingIntent.FLAG_UPDATE_CURRENT;
-            if (android.os.Build.VERSION.SDK_INT >= 31) {
-                // Collection row fill-in extras need a mutable PendingIntent
-                // template on Android 12+.
-                rowFlags |= PendingIntent.FLAG_MUTABLE;
-            }
-            PendingIntent rowPending = PendingIntent.getBroadcast(
-                context,
-                100000 + appWidgetId,
-                rowIntent,
-                rowFlags
-            );
-            views.setPendingIntentTemplate(R.id.widgetList, rowPending);
         } else {
+            views.setOnClickPendingIntent(R.id.widgetRoot, nextPending);
             views.setViewVisibility(R.id.widgetSummary, View.VISIBLE);
             views.setViewVisibility(R.id.widgetList, View.GONE);
             PageContent content = buildContent(data, page);
