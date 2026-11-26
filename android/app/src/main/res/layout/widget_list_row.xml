@@ -3,22 +3,22 @@
     android:id="@+id/widgetRowRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:minHeight="42dp"
+    android:minHeight="52dp"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:paddingStart="2dp"
-    android:paddingEnd="2dp"
-    android:paddingTop="5dp"
-    android:paddingBottom="5dp">
+    android:paddingStart="4dp"
+    android:paddingEnd="4dp"
+    android:paddingTop="7dp"
+    android:paddingBottom="7dp">
 
     <TextView
         android:id="@+id/widgetRowCheck"
-        android:layout_width="22dp"
+        android:layout_width="26dp"
         android:layout_height="wrap_content"
         android:gravity="center"
         android:text="○"
         android:textColor="@color/widget_text_secondary"
-        android:textSize="16sp"
+        android:textSize="20sp"
         android:includeFontPadding="false"
         android:visibility="gone" />
 
@@ -35,7 +35,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textColor="@color/widget_text_primary"
-            android:textSize="12sp"
+            android:textSize="14.5sp"
             android:textStyle="bold"
             android:includeFontPadding="false"
             android:maxLines="1"
@@ -47,7 +47,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="1dp"
             android:textColor="@color/widget_text_secondary"
-            android:textSize="9sp"
+            android:textSize="10.5sp"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:ellipsize="end" />
@@ -55,11 +55,11 @@
 
     <TextView
         android:id="@+id/widgetRowArrow"
-        android:layout_width="16dp"
+        android:layout_width="18dp"
         android:layout_height="wrap_content"
         android:gravity="center"
         android:text="›"
         android:textColor="@color/widget_text_secondary"
-        android:textSize="17sp"
+        android:textSize="20sp"
         android:includeFontPadding="false" />
 </LinearLayout>
