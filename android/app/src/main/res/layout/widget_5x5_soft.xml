@@ -50,7 +50,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="4dp">
+        android:layout_marginTop="2dp">
 
         <LinearLayout
             android:id="@+id/widgetSummary"
@@ -67,7 +67,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/widget_initial_label"
                 android:textColor="@color/widget_accent"
-                android:textSize="12sp"
+                android:textSize="11sp"
                 android:textStyle="bold"
                 android:includeFontPadding="false"
                 android:maxLines="1"
@@ -80,7 +80,7 @@
                 android:layout_marginTop="3dp"
                 android:text="@string/widget_initial_value"
                 android:textColor="@color/widget_text_primary"
-                android:textSize="40sp"
+                android:textSize="34sp"
                 android:textStyle="bold"
                 android:includeFontPadding="false"
                 android:maxLines="1"
@@ -90,10 +90,49 @@
                 android:id="@+id/widgetSub"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="3dp"
                 android:text="@string/widget_initial_sub"
                 android:textColor="@color/widget_text_secondary"
-                android:textSize="11.5sp"
+                android:textSize="10.2sp"
+                android:lineSpacingExtra="1dp"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/widgetLabel2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="应报销总额"
+                android:textColor="@color/widget_accent"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/widgetValue2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:text="¥ 0.00"
+                android:textColor="@color/widget_text_primary"
+                android:textSize="30sp"
+                android:textStyle="bold"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/widgetSub2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:text="打开行囊开始记录"
+                android:textColor="@color/widget_text_secondary"
+                android:textSize="10sp"
                 android:lineSpacingExtra="1dp"
                 android:includeFontPadding="false"
                 android:maxLines="2"
@@ -125,7 +164,7 @@
             android:id="@+id/widgetDots"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="● ○ ○ ○"
+            android:text="● ○ ○"
             android:textColor="@color/widget_accent"
             android:textSize="10.5sp"
             android:letterSpacing="0.12"

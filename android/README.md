@@ -3,7 +3,7 @@
 这是 `行囊` 的 Android debug 安装壳，不包含正式发布签名，也不用于应用商店。
 
 - 包名：`com.xingnang.packing`
-- 版本：`1.4.0` / `versionCode 7`
+- 版本：`1.4.1` / `versionCode 8`
 - 最低 Android：10（API 29）
 - 目标 Android：14（API 34）
 - 申请 `INTERNET` 权限，仅供「第二问」调用模型服务
@@ -35,7 +35,7 @@
 构建产物：
 
 ```text
-android/build-out/行囊-debug-1.4.0.apk
+android/build-out/行囊-debug-1.4.1.apk
 ```
 
 这只是 debug APK。它不会提交到 Git，也不适合公开分发。

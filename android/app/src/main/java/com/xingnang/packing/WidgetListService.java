@@ -118,9 +118,9 @@ public class WidgetListService extends RemoteViewsService {
         private void rebuild() {
             rows.clear();
             JSONObject data = WidgetSnapshot.load(context);
-            if (page == 2) {
+            if (page == 1) {
                 buildPackRows(data);
-            } else if (page == 3) {
+            } else if (page == 2) {
                 buildTodoRows(data);
             }
             if (rows.isEmpty()) {

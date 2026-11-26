@@ -25,14 +25,13 @@ public abstract class WidgetProviderBase extends AppWidgetProvider {
     public static final String EXTRA_ITEM_ID = "itemId";
     public static final String EXTRA_LIST_ID = "listId";
     public static final String EXTRA_TODO_ID = "todoId";
-    private static final int PAGE_COUNT = 4;
-    private static final int PAGE_PACKING = 2;
-    private static final int PAGE_TODO = 3;
+    private static final int PAGE_COUNT = 3;
+    private static final int PAGE_PACKING = 1;
+    private static final int PAGE_TODO = 2;
     private static final String[] DOTS = {
-        "● ○ ○ ○",
-        "○ ● ○ ○",
-        "○ ○ ● ○",
-        "○ ○ ○ ●"
+        "● ○ ○",
+        "○ ● ○",
+        "○ ○ ●"
     };
 
     protected abstract int getLayoutRes();
@@ -191,11 +190,17 @@ public abstract class WidgetProviderBase extends AppWidgetProvider {
             Intent rowIntent = new Intent(context, getClass());
             rowIntent.setAction(ACTION_ROW);
             rowIntent.putExtra(EXTRA_APPWIDGET_ID, appWidgetId);
+            int rowFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                // Collection row fill-in extras need a mutable PendingIntent
+                // template on Android 12+.
+                rowFlags |= PendingIntent.FLAG_MUTABLE;
+            }
             PendingIntent rowPending = PendingIntent.getBroadcast(
                 context,
                 100000 + appWidgetId,
                 rowIntent,
-                flags
+                rowFlags
             );
             views.setPendingIntentTemplate(R.id.widgetList, rowPending);
         } else {
@@ -205,6 +210,9 @@ public abstract class WidgetProviderBase extends AppWidgetProvider {
             views.setTextViewText(R.id.widgetLabel, content.label);
             views.setTextViewText(R.id.widgetValue, content.value);
             views.setTextViewText(R.id.widgetSub, content.sub);
+            views.setTextViewText(R.id.widgetLabel2, content.label2);
+            views.setTextViewText(R.id.widgetValue2, content.value2);
+            views.setTextViewText(R.id.widgetSub2, content.sub2);
         }
 
         manager.updateAppWidget(appWidgetId, views);
@@ -229,21 +237,17 @@ public abstract class WidgetProviderBase extends AppWidgetProvider {
         double allowanceCny = data.optDouble("allowanceCny", 0);
         double expenseCny = data.optDouble("expenseCny", 0);
 
-        if (page == 1) {
-            return new PageContent(
-                "应报销总额",
-                money(totalCny),
-                tripActive
-                    ? "补贴 " + money(allowanceCny) + " · 支出 " + money(expenseCny)
-                    : "去行囊开始一趟出差"
-            );
-        }
         return new PageContent(
             "出差总天数",
             tripDays + " 天",
             tripActive
                 ? (tripRange.isEmpty() ? "本次出差进行中" : tripRange)
-                : "还没有进行中的出差"
+                : "还没有进行中的出差",
+            "应报销总额",
+            money(totalCny),
+            tripActive
+                ? "补贴 " + money(allowanceCny) + " · 支出 " + money(expenseCny)
+                : "去行囊开始一趟出差"
         );
     }
 
@@ -255,11 +259,17 @@ public abstract class WidgetProviderBase extends AppWidgetProvider {
         final String label;
         final String value;
         final String sub;
+        final String label2;
+        final String value2;
+        final String sub2;
 
-        PageContent(String label, String value, String sub) {
+        PageContent(String label, String value, String sub, String label2, String value2, String sub2) {
             this.label = label;
             this.value = value;
             this.sub = sub;
+            this.label2 = label2;
+            this.value2 = value2;
+            this.sub2 = sub2;
         }
     }
 }
