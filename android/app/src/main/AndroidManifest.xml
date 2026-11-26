@@ -34,6 +34,11 @@
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize" />
 
+        <service
+            android:name=".WidgetListService"
+            android:exported="true"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
         <receiver
             android:name=".Widget4SoftProvider"
             android:exported="true"

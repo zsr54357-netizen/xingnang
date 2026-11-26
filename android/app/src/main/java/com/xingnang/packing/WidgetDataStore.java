@@ -6,10 +6,16 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 public final class WidgetDataStore {
     private static final String PREFS = "xingnang_widget_v1";
     private static final String SUMMARY_KEY = "summary";
     private static final String PAGE_PREFIX = "page_";
+    private static final String VIEW_PREFIX = "view_";
+    private static final String PENDING_KEY = "pending_actions";
+    private static final Object LOCK = new Object();
     private static final Class<?>[] PROVIDERS = {
         Widget4SoftProvider.class,
         Widget4FrostProvider.class,
@@ -23,11 +29,17 @@ public final class WidgetDataStore {
     public static void save(Context context, String json) {
         Context app = context.getApplicationContext();
         String payload = json == null || json.trim().isEmpty() ? "{}" : json;
+        saveSnapshot(app, payload);
+        updateAll(app);
+    }
+
+    public static void saveSnapshot(Context context, String json) {
+        Context app = context.getApplicationContext();
+        String payload = json == null || json.trim().isEmpty() ? "{}" : json;
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
             .putString(SUMMARY_KEY, payload)
             .commit();
-        updateAll(app);
     }
 
     public static String load(Context context) {
@@ -51,12 +63,52 @@ public final class WidgetDataStore {
             .commit();
     }
 
+    public static String getView(Context context, int appWidgetId) {
+        SharedPreferences prefs = context.getApplicationContext()
+            .getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        return prefs.getString(VIEW_PREFIX + appWidgetId, "root");
+    }
+
+    public static void setView(Context context, int appWidgetId, String view) {
+        context.getApplicationContext()
+            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putString(VIEW_PREFIX + appWidgetId, view == null ? "root" : view)
+            .commit();
+    }
+
     public static void clearPage(Context context, int appWidgetId) {
         context.getApplicationContext()
             .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
             .remove(PAGE_PREFIX + appWidgetId)
+            .remove(VIEW_PREFIX + appWidgetId)
             .commit();
+    }
+
+    public static void appendAction(Context context, JSONObject action) {
+        synchronized (LOCK) {
+            SharedPreferences prefs = context.getApplicationContext()
+                .getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            JSONArray array;
+            try {
+                array = new JSONArray(prefs.getString(PENDING_KEY, "[]"));
+            } catch (Exception error) {
+                array = new JSONArray();
+            }
+            array.put(action);
+            prefs.edit().putString(PENDING_KEY, array.toString()).commit();
+        }
+    }
+
+    public static String takeActions(Context context) {
+        synchronized (LOCK) {
+            SharedPreferences prefs = context.getApplicationContext()
+                .getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            String value = prefs.getString(PENDING_KEY, "[]");
+            prefs.edit().remove(PENDING_KEY).commit();
+            return value == null ? "[]" : value;
+        }
     }
 
     public static void updateAll(Context context) {

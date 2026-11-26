@@ -168,6 +168,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String takeWidgetActions() {
+            return WidgetDataStore.takeActions(activity);
+        }
+
+        @JavascriptInterface
         public void setTheme(String theme) {
             activity.runOnUiThread(() -> activity.applySystemBars("dark".equals(theme)));
         }

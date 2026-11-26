@@ -4137,7 +4137,7 @@ html[data-theme="dark"] .toast button { color: #CC4A00; }
         <p><strong>行囊模块不联网，也能安心清点。</strong><br>清单只保存在这台手机，不会上传到任何服务器。第二问只会把对话发给你配置的模型服务商。</p>
       </div>
 
-      <p class="about-line">行囊 · 出差清点 <span>v1.6.1</span></p>
+      <p class="about-line">行囊 · 出差清点 <span>v1.7.0</span></p>
     </div>
   </section>
 
@@ -4296,7 +4296,7 @@ html[data-theme="dark"] .toast button { color: #CC4A00; }
 
   const APP_TITLE = '行囊 · 出差清点';
   const STORAGE_KEY = 'xingnang.packing.v1';
-  const VERSION = '1.6.1';
+  const VERSION = '1.7.0';
   const MAX_PACKAGES = 40;
   const MAX_ITEMS_PER_PACKAGE = 250;
   const MAX_TOTAL_ITEMS = 600;
@@ -5352,8 +5352,77 @@ html[data-theme="dark"] .toast button { color: #CC4A00; }
       todoTotal: todo.total,
       todoDone: todo.done,
       todoRemaining: todo.remaining,
-      todoListCount: todo.listCount
+      todoListCount: todo.listCount,
+      packages: state.packages.map((pkg) => ({
+        id: pkg.id,
+        name: pkg.name,
+        parentId: pkg.parentId || null,
+        icon: pkg.icon,
+        color: pkg.color,
+        items: pkg.items.map((item) => ({
+          id: item.id,
+          name: item.name,
+          qty: item.qty,
+          cat: item.cat,
+          fixed: item.fixed === true,
+          checked: item.checked === true
+        }))
+      })),
+      todoLists: state.todoLists.map((list) => ({
+        id: list.id,
+        name: list.name,
+        items: list.items.map((todoItem) => ({
+          id: todoItem.id,
+          title: todoItem.title,
+          note: todoItem.note || '',
+          checked: todoItem.checked === true
+        }))
+      }))
     };
+  }
+
+  function applyAndroidWidgetActions() {
+    if (!window.AndroidBridge || typeof window.AndroidBridge.takeWidgetActions !== 'function') return false;
+    let actions;
+    try {
+      const raw = window.AndroidBridge.takeWidgetActions();
+      actions = raw ? JSON.parse(raw) : [];
+    } catch (error) {
+      console.warn('读取小部件操作失败', error);
+      return false;
+    }
+    if (!Array.isArray(actions) || !actions.length) return false;
+    let changed = false;
+    for (const action of actions) {
+      if (!action || typeof action !== 'object') continue;
+      if (action.type === 'pack' && action.packageId && action.itemId) {
+        const pkg = getPackageById(action.packageId);
+        const item = pkg && pkg.items.find((entry) => entry.id === action.itemId);
+        if (item && typeof action.checked === 'boolean' && item.checked !== action.checked) {
+          item.checked = action.checked;
+          changed = true;
+        }
+      } else if (action.type === 'todo' && action.listId && action.todoId) {
+        const list = getTodoListById(action.listId);
+        const todoItem = list && list.items.find((entry) => entry.id === action.todoId);
+        if (todoItem && typeof action.checked === 'boolean' && todoItem.checked !== action.checked) {
+          todoItem.checked = action.checked;
+          changed = true;
+        }
+      }
+    }
+    if (changed) {
+      saveState();
+      renderHome();
+      renderHubPage();
+      const page = getPageLayer();
+      if (page && page.type === 'detail') renderDetail(page);
+      else if (page && page.type === 'todo') renderTodoPage();
+      else if (page && page.type === 'todoList') renderTodoListPage(page);
+      else if (page && page.type === 'search') renderSearch();
+      announce('小部件操作已同步');
+    }
+    return changed;
   }
 
   function syncAndroidWidget() {
@@ -9571,6 +9640,10 @@ html[data-theme="dark"] .toast button { color: #CC4A00; }
       renderSettings();
     });
 
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) applyAndroidWidgetActions();
+    });
+
     window.addEventListener('resize', () => {
       requestAnimationFrame(positionToast);
     });
@@ -9625,6 +9698,7 @@ html[data-theme="dark"] .toast button { color: #CC4A00; }
     initHistory();
     applyTheme();
     bindStaticEvents();
+    applyAndroidWidgetActions();
     renderHome();
     renderSettings();
     syncAndroidWidget();
